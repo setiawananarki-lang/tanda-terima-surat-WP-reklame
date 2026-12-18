@@ -15,6 +15,8 @@ input,textarea{width:100%;padding:13px 14px;border:1.5px solid #d1d5db;border-ra
 textarea{resize:vertical;min-height:64px}
 .btn-merah{width:100%;background:#b91c1c;color:#fff;border:0;padding:16px;border-radius:12px;font-weight:bold;font-size:17px;margin-top:18px;cursor:pointer}
 .btn-putih{width:100%;background:#fff;color:#111;border:1.5px solid #d1d5db;padding:14px;border-radius:12px;font-weight:bold;font-size:16px;margin-top:10px;cursor:pointer}
+.btn-kamera{width:100%;background:#111827;color:#fff;border:0;padding:14px;border-radius:11px;font-weight:bold;font-size:16px;margin-top:8px;cursor:pointer}
+.btn-galeri{width:100%;background:#fff;color:#111;border:1.5px solid #d1d5db;padding:14px;border-radius:11px;font-weight:bold;font-size:16px;margin-top:8px;cursor:pointer}
 .row{display:flex;gap:10px;margin-top:12px}.row input{flex:1}
 .btn-cetak{border:1.5px solid #d1d5db;background:#fff;border-radius:11px;padding:12px 20px;font-weight:bold;font-size:16px}
 .btn-baru{width:100%;background:#111827;color:#fff;border:0;padding:16px;border-radius:12px;font-weight:bold;font-size:17px;margin-top:14px;cursor:pointer}
@@ -44,9 +46,12 @@ td img{width:80px;height:60px;object-fit:cover;border-radius:8px}
 <textarea id="alamat" placeholder="Jl. Arjuna No.12 Tegal"></textarea>
 <label>Penerima</label>
 <input type="text" id="penerima" placeholder="Bpk Budi">
-<label>Bukti Foto - Kamera / Galeri - Otomatis Dikompres</label>
-<div class="file-box"><input type="file" id="fotoInput" accept="image/*" style="width:100%"></div>
-<small style="color:#666">Tunggu foto muncul dulu, baru klik SIMPAN, Min.</small>
+<label>Bukti Foto</label>
+<button type="button" class="btn-kamera" onclick="document.getElementById('fotoKamera').click()">📷 AMBIL FOTO DARI KAMERA</button>
+<button type="button" class="btn-galeri" onclick="document.getElementById('fotoGaleri').click()">🖼️ PILIH DARI GALERI</button>
+<input type="file" id="fotoKamera" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="fotoGaleri" accept="image/*" style="display:none">
+<small style="color:#666">Klik KAMERA langsung foto, Min. Tunggu foto muncul dulu, baru klik SIMPAN.</small>
 <img id="preview"><p id="infoFoto" style="font-size:12px;color:green;margin:4px 0"></p>
 <label>Catatan</label>
 <input type="text" id="catatan" value="sudah diterima">
@@ -78,7 +83,8 @@ function resetForm(){
   editId=null; fotoBase64="";
   document.getElementById('preview').style.display='none';
   document.getElementById('infoFoto').innerText='';
-  try{document.getElementById('fotoInput').value='';}catch(e){}
+  try{document.getElementById('fotoKamera').value='';}catch(e){}
+  try{document.getElementById('fotoGaleri').value='';}catch(e){}
   document.getElementById('nama').value=''; document.getElementById('alamat').value='';
   document.getElementById('penerima').value=''; document.getElementById('catatan').value='sudah diterima';
   document.getElementById('btnBatal').style.display='none';
@@ -94,8 +100,8 @@ function mulaiBaru(){
     alert('Beres, Min! Sudah bersih, Min. Siap kerja baru, Min!');
   }
 }
-document.getElementById('fotoInput').addEventListener('change',function(e){
-  var file=e.target.files[0]; if(!file) return;
+function prosesFoto(input){
+  var file=input.files[0]; if(!file) return;
   document.getElementById('infoFoto').innerText='⏳ Lagi kompres foto, tunggu sebentar, Min...';
   var r=new FileReader();
   r.onload=function(ev){ var img=new Image(); img.onload=function(){
@@ -103,9 +109,11 @@ document.getElementById('fotoInput').addEventListener('change',function(e){
     if(w>max){h=h*max/w;w=max;} c.width=w;c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
     fotoBase64=c.toDataURL('image/jpeg',0.6);
     var pv=document.getElementById('preview'); pv.src=fotoBase64; pv.style.display='block';
-    document.getElementById('infoFoto').innerText='✅ Foto sudah dikompres, boleh klik SIMPAN, Min.';
+    document.getElementById('infoFoto').innerText='✅ Foto sudah masuk, boleh klik SIMPAN, Min.';
   }; img.src=ev.target.result; }; r.readAsDataURL(file);
-});
+}
+document.getElementById('fotoKamera').addEventListener('change',function(){prosesFoto(this)});
+document.getElementById('fotoGaleri').addEventListener('change',function(){prosesFoto(this)});
 function simpan(){
   var tanggal=document.getElementById('tanggal').value;
   if(!tanggal) tanggal=hariIni();
@@ -160,11 +168,11 @@ function editData(id){
 }
 function hapusData(id){ if(confirm('Yakin hapus, Min?')){ data=data.filter(function(d){return d.id!==id}); try{localStorage.setItem('reklame_tegal_final',JSON.stringify(data))}catch(e){} resetForm(); tampil(); } }
 function buatHalamanCetak(list, judul){
-  var html='<html><head><title>'+judul+'</title><style>body{font-family:Arial;padding:12px}h2{text-align:center;color:#b91c1c;margin:0} p.sub{text-align:center;color:#666;margin:4px 0 14px} .item{border:1.5px solid #111;padding:12px;border-radius:10px;margin-bottom:14px;page-break-inside:avoid} .item img{width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-top:8px} .row{display:flex;justify-content:space-between} b{font-size:15px} .btn{margin:14px 0;padding:14px;width:100%;background:#b91c1c;color:#fff;border:0;border-radius:10px;font-weight:bold;font-size:17px} @media print{.btn{display:none}}</style></head><body><h2>TANDA TERIMA SURAT</h2><p class="sub">Objek Pajak Reklame • Kota Tegal • Total: '+list.length+' surat</p>';
+  var html='<html><head><title>'+judul+'</title><style>@page{size:A4 landscape;margin:10mm} body{font-family:Arial;padding:0;margin:0;color:#111} h2{text-align:center;color:#b91c1c;margin:10px 0 1px;font-size:22px} p.sub1{text-align:center;color:#555;margin:0;font-size:12px} p.sub2{text-align:center;color:#444;margin:10px 0 10px;font-size:13px} table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12px} th{background:#b91c1c;color:#fff;padding:9px 6px;text-align:left;font-size:11px} td{padding:8px 6px;border-bottom:1px solid #ddd;vertical-align:middle;word-break:break-word;font-size:12px} td img{width:110px;height:82px;object-fit:cover;border-radius:6px;display:block} .btn{margin:14px 0;padding:14px;width:100%;background:#b91c1c;color:#fff;border:0;border-radius:10px;font-weight:bold;font-size:17px} @media print{.btn{display:none}} th:nth-child(1),td:nth-child(1){width:35px} th:nth-child(2),td:nth-child(2){width:85px} th:nth-child(3),td:nth-child(3){width:140px} th:nth-child(4),td:nth-child(4){width:210px} th:nth-child(5),td:nth-child(5){width:120px} th:nth-child(6),td:nth-child(6){width:130px} th:nth-child(7),td:nth-child(7){width:140px} </style></head><body><h2>TANDA TERIMA SURAT</h2><p class="sub1">Objek Pajak Reklame • Kota Tegal</p><p class="sub2">Total: '+list.length+' surat</p><table><thead><tr><th>NO</th><th>TGL</th><th>NAMA</th><th>ALAMAT</th><th>PENERIMA</th><th>FOTO</th><th>CATATAN</th></tr></thead><tbody>';
   list.forEach(function(d,i){
-    html+='<div class="item"><div class="row"><b>'+(i+1)+'. '+d.nama+'</b><span>'+d.tanggal.split('-').reverse().join('/')+'</span></div><div>Alamat: '+d.alamat+'</div><div>Penerima: '+d.penerima+'</div><div>Catatan: '+(d.catatan||'-')+'</div>'+(d.foto?'<img src="'+d.foto+'">':'<div style="color:red">Belum ada foto</div>')+'</div>';
+    html+='<tr><td><b>'+(i+1)+'</b></td><td>'+d.tanggal.split('-').reverse().join('/')+'</td><td><b>'+d.nama+'</b></td><td>'+d.alamat+'</td><td>'+d.penerima+'</td><td>'+(d.foto?'<img src="'+d.foto+'">':'Belum ada foto')+'</td><td>'+(d.catatan||'-')+'</td></tr>';
   });
-  html+='<button class="btn" onclick="window.print()">🖨️ CETAK / SIMPAN PDF</button></body></html>';
+  html+='</tbody></table><button class="btn" onclick="window.print()">🖨️ CETAK / SIMPAN PDF - LANDSCAPE</button></body></html>';
   return html;
 }
 function cetakSatu(id){
