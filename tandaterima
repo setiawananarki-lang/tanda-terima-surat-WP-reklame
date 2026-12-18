@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tanda Terima Surat - Objek Pajak Reklame</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f0f0f0;padding:10px}
+.card{background:#fff;border-radius:16px;padding:16px;max-width:480px;margin:0 auto}
+h1{color:#b91c1c;text-align:center;font-size:24px;margin:5px 0 2px}
+.sub{text-align:center;color:#666;font-size:14px;margin:0 0 16px}
+label{font-weight:bold;font-size:15px;display:block;margin-top:14px;margin-bottom:5px}
+input,textarea{width:100%;padding:13px 14px;border:1.5px solid #d1d5db;border-radius:11px;font-size:16px;outline:none}
+textarea{resize:vertical;min-height:64px}
+.btn-merah{width:100%;background:#b91c1c;color:#fff;border:0;padding:16px;border-radius:12px;font-weight:bold;font-size:17px;margin-top:18px;cursor:pointer}
+.btn-putih{width:100%;background:#fff;color:#111;border:1.5px solid #d1d5db;padding:14px;border-radius:12px;font-weight:bold;font-size:16px;margin-top:10px;cursor:pointer}
+.row{display:flex;gap:10px;margin-top:12px}.row input{flex:1}
+.btn-cetak{border:1.5px solid #d1d5db;background:#fff;border-radius:11px;padding:12px 20px;font-weight:bold;font-size:16px}
+.btn-baru{width:100%;background:#111827;color:#fff;border:0;padding:16px;border-radius:12px;font-weight:bold;font-size:17px;margin-top:14px;cursor:pointer}
+.total{text-align:center;color:#666;margin:12px 0 8px;font-size:14px}
+.table-wrap{overflow-x:auto;background:#fff;border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
+th{background:#b91c1c;color:#fff;padding:10px 8px;text-align:left;white-space:nowrap}
+td{padding:8px;border-bottom:1px solid #eee;vertical-align:top}
+td img{width:80px;height:60px;object-fit:cover;border-radius:8px}
+.b-kecil{padding:6px 9px;border:0;border-radius:7px;font-size:11px;font-weight:bold;margin:2px;cursor:pointer;white-space:nowrap}
+.edit{background:#f59e0b;color:#fff}.hapus{background:#ef4444;color:#fff}.cetak{background:#111827;color:#fff}.wa{background:#25D366;color:#fff}
+#preview{width:100%;max-height:220px;object-fit:cover;border-radius:11px;margin-top:8px;display:none}
+.file-box{border:1.5px solid #d1d5db;border-radius:11px;padding:12px}
+@media print{body{background:#fff;padding:0}.no-print{display:none!important}.card{max-width:none}table{min-width:100%}}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>TANDA TERIMA SURAT</h1>
+<p class="sub">Objek Pajak Reklame • Kota Tegal</p>
+<div class="no-print">
+<label>Tanggal Terima Surat</label>
+<input type="date" id="tanggal">
+<label>Nama Objek Pajak</label>
+<input type="text" id="nama" placeholder="Toko ABC">
+<label>Alamat Objek Pajak</label>
+<textarea id="alamat" placeholder="Jl. Arjuna No.12 Tegal"></textarea>
+<label>Penerima</label>
+<input type="text" id="penerima" placeholder="Bpk Budi">
+<label>Bukti Foto - Kamera / Galeri - Otomatis Dikompres</label>
+<div class="file-box"><input type="file" id="fotoInput" accept="image/*" style="width:100%"></div>
+<small style="color:#666">Tunggu foto muncul dulu, baru klik SIMPAN, Min.</small>
+<img id="preview"><p id="infoFoto" style="font-size:12px;color:green;margin:4px 0"></p>
+<label>Catatan</label>
+<input type="text" id="catatan" value="sudah diterima">
+<button type="button" class="btn-merah" onclick="simpan()">SIMPAN DAN TAMBAH LAGI</button>
+<button type="button" class="btn-putih" onclick="resetForm()">KOSONGKAN FORM</button>
+<button type="button" class="btn-putih" id="btnBatal" onclick="resetForm()" style="display:none">BATAL EDIT - KEMBALI</button>
+<div class="row">
+<input type="text" id="cari" placeholder="Cari nama..." oninput="tampil()">
+<button type="button" class="btn-cetak" onclick="cetakSemua()">CETAK</button>
+</div>
+<button type="button" class="btn-baru" onclick="mulaiBaru()">🔄 MULAI BARU - PEKERJAAN SELESAI</button>
+<p style="text-align:center;font-size:12px;color:#999;margin:8px 0 0">Klik MULAI BARU kalau sudah dicetak semua, Min. Data lama akan dihapus.</p>
+</div>
+<p class="total">Total: <span id="total">0</span> surat</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>NO</th><th>TGL</th><th>NAMA</th><th>ALAMAT</th><th>PENERIMA</th><th>FOTO</th><th>CATATAN</th><th class="no-print">AKSI</th></tr></thead>
+<tbody id="tbody"><tr><td colspan="8" style="text-align:center;padding:20px;color:#555">Belum ada data min</td></tr></tbody>
+</table>
+</div>
+<p style="text-align:center;font-size:11px;color:#999" class="no-print">Geser tabel ke kanan untuk lihat tombol Edit / Cetak / WA</p>
+</div>
+<script>
+var data=[];
+try{ data=JSON.parse(localStorage.getItem('reklame_tegal_final')||'[]'); }catch(e){ data=[]; }
+var fotoBase64=""; var editId=null;
+function hariIni(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function resetForm(){
+  editId=null; fotoBase64="";
+  document.getElementById('preview').style.display='none';
+  document.getElementById('infoFoto').innerText='';
+  try{document.getElementById('fotoInput').value='';}catch(e){}
+  document.getElementById('nama').value=''; document.getElementById('alamat').value='';
+  document.getElementById('penerima').value=''; document.getElementById('catatan').value='sudah diterima';
+  document.getElementById('btnBatal').style.display='none';
+  document.getElementById('tanggal').value=hariIni();
+}
+function mulaiBaru(){
+  if(data.length===0){ alert('Belum ada data, Min! Masih 0, Min.'); return; }
+  if(confirm('Yakin mulai baru, Min? \nTotal '+data.length+' surat akan dihapus semua, Min! \nPastikan sudah CETAK semua ya, Min!')){
+    data=[];
+    try{ localStorage.removeItem('reklame_tegal_final'); }catch(e){}
+    try{ document.getElementById('cari').value=''; }catch(e){}
+    resetForm(); tampil();
+    alert('Beres, Min! Sudah bersih, Min. Siap kerja baru, Min!');
+  }
+}
+document.getElementById('fotoInput').addEventListener('change',function(e){
+  var file=e.target.files[0]; if(!file) return;
+  document.getElementById('infoFoto').innerText='⏳ Lagi kompres foto, tunggu sebentar, Min...';
+  var r=new FileReader();
+  r.onload=function(ev){ var img=new Image(); img.onload=function(){
+    var c=document.createElement('canvas'); var max=700,w=img.width,h=img.height;
+    if(w>max){h=h*max/w;w=max;} c.width=w;c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
+    fotoBase64=c.toDataURL('image/jpeg',0.6);
+    var pv=document.getElementById('preview'); pv.src=fotoBase64; pv.style.display='block';
+    document.getElementById('infoFoto').innerText='✅ Foto sudah dikompres, boleh klik SIMPAN, Min.';
+  }; img.src=ev.target.result; }; r.readAsDataURL(file);
+});
+function simpan(){
+  var tanggal=document.getElementById('tanggal').value;
+  if(!tanggal) tanggal=hariIni();
+  var nama=document.getElementById('nama').value.trim();
+  var alamat=document.getElementById('alamat').value.trim();
+  var penerima=document.getElementById('penerima').value.trim();
+  var catatan=document.getElementById('catatan').value.trim();
+  if(!nama){alert('Nama belum diisi, Min!'); return;}
+  if(!alamat){alert('Alamat belum diisi, Min!'); return;}
+  if(!penerima){alert('Penerima belum diisi, Min!'); return;}
+  if(editId){
+    for(var i=0;i<data.length;i++){ if(data[i].id===editId){ data[i].tanggal=tanggal; data[i].nama=nama; data[i].alamat=alamat; data[i].penerima=penerima; data[i].catatan=catatan; if(fotoBase64) data[i].foto=fotoBase64; } }
+    alert('Berhasil diedit, Min!');
+  } else {
+    data.push({id:Date.now(),tanggal:tanggal,nama:nama,alamat:alamat,penerima:penerima,catatan:catatan,foto:fotoBase64});
+    alert('Tersimpan! Total '+data.length+' surat, Min! Lanjut lagi, Min!');
+  }
+  try{ localStorage.setItem('reklame_tegal_final',JSON.stringify(data)); }catch(e){}
+  resetForm(); tampil();
+}
+function tampil(){
+  var cari=document.getElementById('cari').value.toLowerCase();
+  var tb=document.getElementById('tbody'); tb.innerHTML='';
+  var list=[];
+  for(var i=0;i<data.length;i++){
+    var d=data[i];
+    if((d.nama+d.alamat+d.penerima).toLowerCase().indexOf(cari)>-1){
+      var copy={id:d.id,tanggal:d.tanggal,nama:d.nama,alamat:d.alamat,penerima:d.penerima,catatan:d.catatan,foto:d.foto,nomor:i+1};
+      list.push(copy);
+    }
+  }
+  document.getElementById('total').innerText=list.length;
+  if(list.length===0){ tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:20px">Belum ada data min</td></tr>'; return; }
+  list.sort(function(a,b){ return a.nomor-b.nomor; });
+  list.forEach(function(d){
+    var fotoHtml=d.foto?'<img src="'+d.foto+'">':'<span style="color:red;font-size:11px">⚠️ Belum ada foto</span>';
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td><b>'+d.nomor+'</b></td><td>'+d.tanggal.split('-').reverse().join('/')+'</td><td><b>'+d.nama+'</b></td><td>'+d.alamat+'</td><td>'+d.penerima+'</td><td>'+fotoHtml+'</td><td>'+(d.catatan||'-')+'</td><td class="no-print" style="white-space:nowrap"><button class="b-kecil edit" onclick="editData('+d.id+')">✏️ EDIT / FOTO</button><br><button class="b-kecil cetak" onclick="cetakSatu('+d.id+')">🖨️ CETAK / PDF</button><br><button class="b-kecil wa" onclick="kirimWA('+d.id+')">💬 WA</button><br><button class="b-kecil hapus" onclick="hapusData('+d.id+')">🗑️ Hapus</button></td>';
+    tb.appendChild(tr);
+  });
+}
+function editData(id){
+  var d=null; for(var i=0;i<data.length;i++){ if(data[i].id===id) d=data[i]; }
+  editId=id;
+  document.getElementById('tanggal').value=d.tanggal;
+  document.getElementById('nama').value=d.nama; document.getElementById('alamat').value=d.alamat;
+  document.getElementById('penerima').value=d.penerima; document.getElementById('catatan').value=d.catatan||'';
+  fotoBase64=d.foto||""; var pv=document.getElementById('preview');
+  if(d.foto){pv.src=d.foto;pv.style.display='block';} else {pv.style.display='none';document.getElementById('infoFoto').innerText='⚠️ Foto belum ada, foto sekarang, Min.';}
+  document.getElementById('btnBatal').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function hapusData(id){ if(confirm('Yakin hapus, Min?')){ data=data.filter(function(d){return d.id!==id}); try{localStorage.setItem('reklame_tegal_final',JSON.stringify(data))}catch(e){} resetForm(); tampil(); } }
+function buatHalamanCetak(list, judul){
+  var html='<html><head><title>'+judul+'</title><style>body{font-family:Arial;padding:12px}h2{text-align:center;color:#b91c1c;margin:0} p.sub{text-align:center;color:#666;margin:4px 0 14px} .item{border:1.5px solid #111;padding:12px;border-radius:10px;margin-bottom:14px;page-break-inside:avoid} .item img{width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-top:8px} .row{display:flex;justify-content:space-between} b{font-size:15px} .btn{margin:14px 0;padding:14px;width:100%;background:#b91c1c;color:#fff;border:0;border-radius:10px;font-weight:bold;font-size:17px} @media print{.btn{display:none}}</style></head><body><h2>TANDA TERIMA SURAT</h2><p class="sub">Objek Pajak Reklame • Kota Tegal • Total: '+list.length+' surat</p>';
+  list.forEach(function(d,i){
+    html+='<div class="item"><div class="row"><b>'+(i+1)+'. '+d.nama+'</b><span>'+d.tanggal.split('-').reverse().join('/')+'</span></div><div>Alamat: '+d.alamat+'</div><div>Penerima: '+d.penerima+'</div><div>Catatan: '+(d.catatan||'-')+'</div>'+(d.foto?'<img src="'+d.foto+'">':'<div style="color:red">Belum ada foto</div>')+'</div>';
+  });
+  html+='<button class="btn" onclick="window.print()">🖨️ CETAK / SIMPAN PDF</button></body></html>';
+  return html;
+}
+function cetakSatu(id){
+  var list=data.filter(function(d){return d.id===id});
+  var w=window.open('','_blank');
+  w.document.write(buatHalamanCetak(list,'Cetak 1 Surat'));
+  w.document.close();
+}
+function cetakSemua(){
+  if(data.length===0){ alert('Belum ada data, Min!'); return; }
+  var w=window.open('','_blank');
+  w.document.write(buatHalamanCetak(data,'Cetak Semua Surat'));
+  w.document.close();
+}
+function kirimWA(id){
+  var d=null; for(var i=0;i<data.length;i++){ if(data[i].id===id) d=data[i]; }
+  var pesan="*TANDA TERIMA SURAT - OBJEK PAJAK REKLAME*%0A%0ATanggal: "+d.tanggal+"%0ANama: "+d.nama+"%0AAlamat: "+d.alamat+"%0APenerima: "+d.penerima+"%0ACatatan: "+(d.catatan||'-');
+  window.open('https://wa.me/?text='+pesan,'_blank');
+}
+resetForm(); tampil();
+</script>
+</body>
+</html>
