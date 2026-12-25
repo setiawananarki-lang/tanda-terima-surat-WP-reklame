@@ -100,8 +100,9 @@ td img{width:80px;height:60px;object-fit:cover;border-radius:8px}
 <button type="button" class="btn-putih" id="btnBatal" onclick="resetForm()" style="display:none">BATAL EDIT - KEMBALI</button>
 <div class="row">
 <input type="text" id="cari" placeholder="Cari nama..." oninput="tampil()">
-<button type="button" class="btn-cetak" onclick="cetakSemua()">CETAK</button>
+<button type="button" class="btn-cetak" onclick="pencarian()">PENCARIAN</button>
 </div>
+<small style="color:#666">Ketik dulu, contoh: lpk, terus klik PENCARIAN. SIMPAN PDF hanya yang ketemu itu saja, Min.</small>
 <button type="button" class="btn-pdf" onclick="simpanPDF()">SIMPAN PDF</button>
 <button type="button" class="btn-backup" onclick="backupData()">BACKUP DATA</button>
 <button type="button" class="btn-restore" onclick="document.getElementById('fileRestore').click()">RESTORE DATA</button>
@@ -304,6 +305,21 @@ function buatTombol(teks,kelas,id,fungsi){
   b.onclick=function(){ fungsi(id); };
   return b;
 }
+function dataTersaring(){
+  var cari=document.getElementById("cari").value.toLowerCase().trim();
+  if(!cari) return data.slice();
+  return data.filter(function(d){
+    return (d.nama+" "+d.alamat+" "+d.penerima+" "+(d.petugas||"")+" "+(d.wajibPajak||"")+" "+(d.catatan||"")).toLowerCase().indexOf(cari)!==-1;
+  });
+}
+function pencarian(){
+  tampil();
+  var kata=document.getElementById("cari").value.trim();
+  var hasil=dataTersaring();
+  if(!kata){ alert("Kotak pencarian masih kosong, Min. Ketik dulu, contoh: lpk"); return; }
+  if(hasil.length===0){ alert("Tidak ketemu, Min. Kata: "+kata); return; }
+  alert("Ketemu "+hasil.length+" surat, Min. Klik SIMPAN PDF, yang masuk cuma "+hasil.length+" surat itu saja.");
+}
 function tampil(){
   var cari=document.getElementById("cari").value.toLowerCase();
   var tb=document.getElementById("tbody"); tb.innerHTML="";
@@ -399,13 +415,12 @@ function cetakSekarang(){
   alert("Pilih kertas Legal, Portrait, Margin None, Skala 100%, Min. Kalau mau PDF, pilih Save as PDF.");
   window.print();
 }
-function cetakSemua(){
-  if(data.length===0){ alert("Belum ada data, Min!"); return; }
-  pratinjau(data);
-}
 function simpanPDF(){
+  var hasil=dataTersaring();
+  var kata=document.getElementById("cari").value.trim();
   if(data.length===0){ alert("Belum ada data, Min!"); return; }
-  pratinjau(data);
+  if(kata && hasil.length===0){ alert("Pencarian "+kata+" tidak ketemu, Min. Tidak ada yang disimpan ke PDF."); return; }
+  pratinjau(hasil);
 }
 function backupData(){
   if(data.length===0){ alert("Belum ada data, Min!"); return; }
