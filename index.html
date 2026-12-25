@@ -36,41 +36,49 @@ td img{width:80px;height:60px;object-fit:cover;border-radius:8px}
 .petugas-box{background:#fff5f5;border:1.5px solid #f3c2c2;border-radius:12px;padding:12px}
 .petugas-box label{margin-top:0;color:#b91c1c}
 .petugas-box label.wp{margin-top:14px}
-#areaCetak{display:none;background:#fff;color:#111}
-#areaCetak h2{color:#b91c1c;margin:0;font-size:24px;text-align:center}
-#areaCetak .sub1{color:#555;margin:0;font-size:13px;text-align:center}
-#areaCetak table{min-width:100%;table-layout:fixed;font-size:11px}
-#areaCetak th{font-size:10px;padding:6px 4px}
-#areaCetak td{padding:5px 4px;word-break:break-word;line-height:1.25}
-#areaCetak td img{width:42px;height:32px;object-fit:cover;border-radius:4px}
-@page{size:legal portrait;margin:6mm}
+#hasilWP{display:none;background:#fff;border:1.5px solid #d1d5db;border-radius:11px;margin-top:6px;max-height:300px;overflow-y:auto}
+#hasilWP .grup{font-size:12px;font-weight:bold;color:#b91c1c;background:#fff5f5;padding:8px 12px}
+#hasilWP button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eee;padding:12px;font-size:16px}
+#hasilWP button:active{background:#fee2e2}
+#wpTerpilih{margin-top:8px;background:#fff;border:1.5px solid #b91c1c;border-radius:11px;padding:13px 14px;font-size:17px;font-weight:bold}
+#areaCetak{display:none;background:#fff;color:#000;font-family:Arial,sans-serif;padding:0}
+.kop{display:flex;align-items:center;gap:14px;border-bottom:3px double #000;padding-bottom:8px}
+.kop img{width:78px;height:auto}
+.kop .teks{flex:1;text-align:center;line-height:1.15}
+.kop .baris1{font-size:14pt;font-weight:bold;letter-spacing:.5px}
+.kop .baris2{font-size:14pt;font-weight:bold;letter-spacing:.5px}
+.kop .baris3{font-size:16pt;font-weight:bold}
+.kop .alamat{font-size:9pt;margin-top:2px}
+#areaCetak h2{color:#000;margin:14px 0 10px;font-size:14pt;text-align:center;text-decoration:underline;font-family:Arial,sans-serif}
+#areaCetak .info-cetak{display:flex;justify-content:space-between;font-size:12pt;margin-bottom:8px;font-family:Arial,sans-serif}
+#areaCetak table{min-width:100%;table-layout:fixed;font-size:10pt;font-family:Arial,sans-serif;border-collapse:collapse}
+#areaCetak th{background:#fff;color:#000;font-size:10pt;padding:6px 4px;border:1px solid #000;text-align:center;white-space:normal}
+#areaCetak td{padding:5px 4px;border:1px solid #000;word-break:break-word;line-height:1.25;vertical-align:top}
+#areaCetak td img{width:42px;height:32px;object-fit:cover;border-radius:0}
+@page{size:legal portrait;margin:2cm 2cm 2.5cm 3cm}
 @media print{body{background:#fff;padding:0}.card{display:none}#areaCetak{display:block}#toolbarCetak,#infoPratinjau{display:none!important}}
 </style>
 </head>
 <body>
 <div class="card">
-
 <h1>TANDA TERIMA SURAT</h1>
 <p class="sub">Badan Keuangan Daerah Kota Tegal</p>
 <div class="garis-judul"></div>
-
 <div>
 <div class="petugas-box">
 <label>Nama Petugas</label>
 <input type="text" id="petugas" placeholder="Isi sekali saja, contoh: Ade Setiawan">
 <small id="infoPetugas" style="color:#666">Isi sekali di awal, otomatis nempel ke semua surat berikutnya, Min.</small>
 <label class="wp">Wajib Pajak</label>
-<select id="wajibPajak">
-<option value="REKLAME">REKLAME</option>
-<option value="PAT">PAT</option>
-<option value="PBJT">PBJT</option>
-<option value="PBB">PBB</option>
-</select>
+<input type="text" id="cariWajibPajak" placeholder="🔍 Klik di sini, ketik: parkir, hiburan, pbb..." oninput="cariWP()" onfocus="cariWP()">
+<div id="hasilWP"></div>
+<input type="hidden" id="wajibPajak" value="Pajak Reklame">
+<div id="wpTerpilih">Pajak Reklame</div>
 <small id="infoWajibPajak" style="color:#666">Pilih sekali saja, otomatis nempel ke semua surat berikutnya, Min.</small>
 </div>
 <label>Tanggal Terima Surat</label>
 <input type="date" id="tanggal">
-<label>Nama Objek Pajak</label>
+<label>Nama Wajib/Objek Pajak</label>
 <input type="text" id="nama" placeholder="Toko ABC">
 <label>Alamat Objek Pajak</label>
 <input type="text" id="alamat" list="daftarJalan" placeholder="Ketik nama jalan, atau tulis manual...">
@@ -104,42 +112,103 @@ td img{width:80px;height:60px;object-fit:cover;border-radius:8px}
 <p class="total">Total: <span id="total">0</span> surat</p>
 <div class="table-wrap">
 <table>
-<thead><tr><th>NO</th><th>TGL</th><th>WAJIB PAJAK</th><th>NAMA</th><th>ALAMAT</th><th>PENERIMA</th><th>PETUGAS</th><th>FOTO</th><th>CATATAN</th><th>AKSI</th></tr></thead>
+<thead><tr><th>NO</th><th>TGL</th><th>WAJIB PAJAK</th><th>NAMA WAJIB/OBJEK PAJAK</th><th>ALAMAT</th><th>PENERIMA</th><th>PETUGAS</th><th>FOTO</th><th>CATATAN</th><th>AKSI</th></tr></thead>
 <tbody id="tbody"></tbody>
 </table>
 </div>
 <p style="text-align:center;font-size:12px;color:#999">Geser tabel ke kanan untuk lihat tombol Edit / Hapus</p>
 </div>
-
 <div id="areaCetak">
 <div id="toolbarCetak" style="display:none;gap:10px;margin-bottom:12px">
 <button type="button" onclick="cetakSekarang()" style="flex:1;background:#b91c1c;color:#fff;border:0;padding:14px;border-radius:11px;font-weight:bold;font-size:16px">CETAK SEKARANG</button>
 <button type="button" onclick="tutupPratinjau()" style="flex:1;background:#fff;color:#111;border:1.5px solid #d1d5db;padding:14px;border-radius:11px;font-weight:bold;font-size:16px">KEMBALI / REVISI</button>
 </div>
 <p id="infoPratinjau" style="display:none;text-align:center;color:#666;font-size:13px;margin:0 0 10px">Ini pratinjau dulu, Min. Cek isinya, kalau sudah pas klik CETAK SEKARANG.</p>
+<div class="kop">
+<img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Shield_of_the_city_of_Tegal.svg">
+<div class="teks">
+<div class="baris1">PEMERINTAH KOTA TEGAL</div>
+<div class="baris2">PROVINSI JAWA TENGAH</div>
+<div class="baris3">Badan Keuangan Daerah (BAKEUDA)</div>
+<div class="alamat">Jln. Ki Gede Sebayu No. 5 Telp/Fax (0283) 355137 - 355138 Fax (0283) 353714, Tegal</div>
+</div>
+<div style="width:78px"></div>
+</div>
 <h2>TANDA TERIMA SURAT</h2>
-<p class="sub1">Badan Keuangan Daerah Kota Tegal</p>
-<div class="garis-judul" style="margin:10px 0 12px"></div>
-<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px">
+<div class="info-cetak">
 <div>Petugas: <b id="petugasCetak">-</b></div>
 <div>Total: <span id="totalCetak">0</span> surat</div>
 </div>
 <table>
-<thead><tr><th>NO</th><th>TGL</th><th>WAJIB PAJAK</th><th>NAMA</th><th>ALAMAT</th><th>PENERIMA</th><th>FOTO</th><th>CATATAN</th></tr></thead>
+<thead><tr><th style="width:5%">NO</th><th style="width:11%">TGL</th><th style="width:14%">WAJIB PAJAK</th><th style="width:19%">NAMA WAJIB/OBJEK PAJAK</th><th style="width:19%">ALAMAT</th><th style="width:12%">PENERIMA</th><th style="width:10%">FOTO</th><th style="width:10%">CATATAN</th></tr></thead>
 <tbody id="tbodyCetak"></tbody>
 </table>
 </div>
-
 <script>
+var DAFTAR_WP=[
+{grup:"PBJT",nama:"PBJT Jasa Perhotelan",cari:"hotel perhotelan penginapan"},
+{grup:"PBJT",nama:"PBJT Makanan Minuman",cari:"makan minuman restoran rumah makan cafe"},
+{grup:"PBJT",nama:"PBJT Hiburan Kesenian",cari:"hiburan kesenian karaoke bioskop"},
+{grup:"PBJT",nama:"PBJT Tenaga Listrik",cari:"listrik pln tenaga"},
+{grup:"PBJT",nama:"PBJT Jasa Parkir",cari:"parkir jasa parkir"},
+{grup:"LAINNYA",nama:"Pajak Reklame",cari:"reklame papan billboard"},
+{grup:"LAINNYA",nama:"Pajak Air Bawah Tanah",cari:"pat air bawah tanah sumur"},
+{grup:"LAINNYA",nama:"Pajak Sarang Burung Walet",cari:"walet sarang burung"},
+{grup:"LAINNYA",nama:"PBB-P2",cari:"pbb pbb-p2 bumi bangunan tanah rumah"},
+{grup:"RETRIBUSI",nama:"Retribusi Perumahan",cari:"perumahan rumah"},
+{grup:"RETRIBUSI",nama:"Retribusi Usaha",cari:"usaha"},
+{grup:"RETRIBUSI",nama:"Retribusi Tambak",cari:"tambak ikan"},
+{grup:"RETRIBUSI",nama:"Retribusi Pemakaian Kawasan",cari:"pemakaian kawasan"},
+{grup:"RETRIBUSI",nama:"Retribusi Kantin BalKot",cari:"kantin balkot balai kota"},
+{grup:"RETRIBUSI",nama:"Retribusi Kios",cari:"kios pasar"},
+{grup:"RETRIBUSI",nama:"Retribusi Reklame",cari:"reklame tiang"},
+{grup:"RETRIBUSI",nama:"Retribusi Sewa Baliho",cari:"sewa baliho"}
+];
+function cariWP(){
+  var q=document.getElementById("cariWajibPajak").value.toLowerCase().trim();
+  var kotak=document.getElementById("hasilWP");
+  kotak.innerHTML="";
+  var grupTerakhir="";
+  var jumlah=0;
+  DAFTAR_WP.forEach(function(w){
+    if(q && (w.nama+" "+w.cari).toLowerCase().indexOf(q)===-1) return;
+    jumlah++;
+    if(w.grup!==grupTerakhir){
+      grupTerakhir=w.grup;
+      var g=document.createElement("div");
+      g.className="grup"; g.innerText=w.grup;
+      kotak.appendChild(g);
+    }
+    var b=document.createElement("button");
+    b.type="button"; b.innerText=w.nama;
+    b.onclick=function(){ pilihWP(w.nama); };
+    kotak.appendChild(b);
+  });
+  if(jumlah===0){
+    var kosong=document.createElement("div");
+    kosong.className="grup"; kosong.innerText="Tidak ketemu, Min. Coba kata lain.";
+    kotak.appendChild(kosong);
+  }
+  kotak.style.display="block";
+}
+function pilihWP(nama){
+  document.getElementById("wajibPajak").value=nama;
+  document.getElementById("wpTerpilih").innerText=nama;
+  document.getElementById("cariWajibPajak").value="";
+  document.getElementById("hasilWP").style.display="none";
+  try{ localStorage.setItem("wajib_pajak",nama); }catch(e){}
+  infoPetugas();
+}
 var JALAN_TEGAL=["Alun-Alun","Pancasila","Pemuda","Veteran","Jend. A. Yani","AR. Hakim","P. Diponegoro","Sultan Agung","Jend. Sudirman","May. Jend. Soetoyo","Kol Sugiono","dr Wachidin S","dr Cipto M","Kapt. Sudibyo","Martoloyo","Yos Sudarso","MT Haryono","Gajah Mada","HOS. Cokroaminoto","K.S. Tubun","Proklamasi","Panggung Timur","Kol. Sudiarto","Let. Jend Suprapto","May. Jend. DI Panjaitan","Slamet Riyadi","Kartini","Kapt. Piere Tendean","Dr. Setia Budi","May. Jend. S. Parman","Teuku Umar","Teuku Cik Di Tiro","Werkudoro","Perintis Kemerdekaan","Menteri Supeno","Abimanyu","Sumbodro","K.H Ahmad Dahlan","Serayu","Hang Tuah","Semeru","Brigjen. Katamso","Kapt. Ismail","Blanak","Tentara Pelajar","Halmahera","Sangir","Brawijaya","Sipelem","Merpati","Nakula","Dr. Soetomo","Mataram","Lingkar Utara","Imam Bonjol","Ki Hajar Dewantoro","Gatot Subroto","Melati","Ababil","Arjuna","Lumba-Lumba","Layang","Flores","Wisanggeni","Bawal","Ruslani HS","Cinde","Jalak Barat","K.H. Zaenal Arifin","Cempaka","Blimbing","Nanas","Cendrawasih","Asem Tiga","Merak","Sawo Barat","Sawo Timur","Sindoro","Ciliwung","Cimanuk","Batam","Rambutan","Buya Hamka","Jalak Timur","Kemuning","Hanoman","Waringin","Srigunting","Sultan Hasanudin","Dewi Sartika","Samadikun","Abdul Syukur","Komplek Ruko","Kawasan Wisata Pantai","Kawasan Pelabuhan","Ir Juanda","Batanghari","Panggung Baru","K.H.Mukhlas","Mujaher","Komplek Perumahan","Cempedak","Jeruk","Gurami","Udang","Kauman Utara","Kauman Tengah","Kauman Timur","Durian","Garuda","Irian","Timor Timur","Bali","Jatisari"];
 var dlJalan=document.getElementById("daftarJalan");
 JALAN_TEGAL.forEach(function(n){
   var o=document.createElement("option");
-  o.value=(n=="Alun-Alun"||n=="Pancasila"||n.indexOf("Kawasan")==0||n.indexOf("Komplek")==0)?n+", Tegal":"Jl. "+n+", Tegal";
+  o.value=(n=="Alun-Alun"||n=="Pancasila"||n.indexOf("Kawasan")==0||n.indexOf("Komplek")==0)?n:"Jl. "+n;
   dlJalan.appendChild(o);
 });
 var data=[];
 try{ data=JSON.parse(localStorage.getItem("reklame_tegal_final")||"[]"); }catch(e){ data=[]; }
+data.forEach(function(d){ if(d.wajibPajak=="PBB") d.wajibPajak="PBB-P2"; });
 var fotoBase64=""; var editId=null;
 function hariIni(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
 function petugasAktif(){ return document.getElementById("petugas").value.trim(); }
@@ -150,13 +219,17 @@ function infoPetugas(){
   document.getElementById("infoWajibPajak").innerText="Wajib Pajak aktif: "+wajibPajakAktif()+" - otomatis nempel ke semua surat berikutnya, Min.";
 }
 try{ document.getElementById("petugas").value=localStorage.getItem("nama_petugas")||""; }catch(e){}
-try{ document.getElementById("wajibPajak").value=localStorage.getItem("wajib_pajak")||"REKLAME"; }catch(e){}
+try{
+  var wpLama=localStorage.getItem("wajib_pajak")||"Pajak Reklame";
+  if(wpLama=="PBB") wpLama="PBB-P2";
+  if(wpLama=="REKLAME") wpLama="Pajak Reklame";
+  if(wpLama=="PAT") wpLama="Pajak Air Bawah Tanah";
+  if(wpLama=="PBJT") wpLama="PBJT Makanan Minuman";
+  document.getElementById("wajibPajak").value=wpLama;
+  document.getElementById("wpTerpilih").innerText=wpLama;
+}catch(e){}
 document.getElementById("petugas").addEventListener("input",function(){
   try{ localStorage.setItem("nama_petugas",petugasAktif()); }catch(e){}
-  infoPetugas();
-});
-document.getElementById("wajibPajak").addEventListener("change",function(){
-  try{ localStorage.setItem("wajib_pajak",wajibPajakAktif()); }catch(e){}
   infoPetugas();
 });
 function resetForm(){
@@ -205,7 +278,7 @@ function simpan(){
   var penerima=document.getElementById("penerima").value.trim();
   var catatan=document.getElementById("catatan").value.trim();
   if(!petugas){alert("Nama Petugas belum diisi, Min!"); document.getElementById("petugas").focus(); return;}
-  if(!nama){alert("Nama belum diisi, Min!"); return;}
+  if(!nama){alert("Nama Wajib/Objek Pajak belum diisi, Min!"); return;}
   if(!alamat){alert("Alamat belum diisi, Min!"); return;}
   if(!penerima){alert("Penerima belum diisi, Min!"); return;}
   if(editId){
@@ -242,7 +315,7 @@ function tampil(){
     var tr=document.createElement("tr");
     tr.appendChild(buatSel(String(i+1),true));
     tr.appendChild(buatSel(d.tanggal.split("-").reverse().join("/"),false));
-    tr.appendChild(buatSel(d.wajibPajak||"REKLAME",true));
+    tr.appendChild(buatSel(d.wajibPajak||"Pajak Reklame",true));
     tr.appendChild(buatSel(d.nama,true));
     tr.appendChild(buatSel(d.alamat,false));
     tr.appendChild(buatSel(d.penerima,false));
@@ -272,7 +345,7 @@ function editData(id){
   var d=null; for(var i=0;i<data.length;i++){ if(data[i].id===id) d=data[i]; }
   editId=id;
   if(d.petugas){ document.getElementById("petugas").value=d.petugas; }
-  if(d.wajibPajak){ document.getElementById("wajibPajak").value=d.wajibPajak; }
+  if(d.wajibPajak){ pilihWP(d.wajibPajak=="PBB"?"PBB-P2":d.wajibPajak); }
   infoPetugas();
   document.getElementById("tanggal").value=d.tanggal;
   document.getElementById("nama").value=d.nama; document.getElementById("alamat").value=d.alamat;
@@ -295,7 +368,7 @@ function cetakListSiap(list){
     var tr=document.createElement("tr");
     tr.appendChild(buatSel(String(i+1),true));
     tr.appendChild(buatSel(d.tanggal.split("-").reverse().join("/"),false));
-    tr.appendChild(buatSel(d.wajibPajak||"REKLAME",true));
+    tr.appendChild(buatSel(d.wajibPajak||"Pajak Reklame",true));
     tr.appendChild(buatSel(d.nama,true));
     tr.appendChild(buatSel(d.alamat,false));
     tr.appendChild(buatSel(d.penerima,false));
@@ -358,8 +431,9 @@ document.getElementById("fileRestore").addEventListener("change",function(){
       if(!list||!list.length){ alert("File backup kosong, Min!"); return; }
       if(!confirm("Restore "+list.length+" surat, Min? Data yang sekarang akan diganti.")) return;
       data=list;
+      data.forEach(function(d){ if(d.wajibPajak=="PBB") d.wajibPajak="PBB-P2"; });
       if(hasil.petugas) document.getElementById("petugas").value=hasil.petugas;
-      if(hasil.wajibPajak) document.getElementById("wajibPajak").value=hasil.wajibPajak;
+      if(hasil.wajibPajak) pilihWP(hasil.wajibPajak=="PBB"?"PBB-P2":hasil.wajibPajak);
       try{ localStorage.setItem("reklame_tegal_final",JSON.stringify(data)); }catch(e){}
       try{ localStorage.setItem("nama_petugas",petugasAktif()); localStorage.setItem("wajib_pajak",wajibPajakAktif()); }catch(e){}
       resetForm(); tampil();
